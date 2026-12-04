@@ -326,7 +326,15 @@ const initialMetrics = {
 const checkIsAdminPath = (): boolean => {
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
     const path = window.location.pathname.toLowerCase();
-    return path === '/admin' || path.startsWith('/admin/');
+    const hash = window.location.hash.toLowerCase();
+    const search = window.location.search.toLowerCase();
+    return (
+      path === '/admin' ||
+      path.startsWith('/admin/') ||
+      hash.startsWith('#/admin') ||
+      hash === '#admin' ||
+      search.includes('admin=1')
+    );
   }
   return false;
 };
