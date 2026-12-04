@@ -7,6 +7,7 @@ import {
   ScrollView,
   Platform,
   useWindowDimensions,
+  Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
@@ -183,14 +184,13 @@ export const AdminApp: React.FC<{ onExitToApp?: () => void }> = ({ onExitToApp }
   const renderSidebarContent = () => (
     <View style={styles.sidebarInner}>
       <View style={styles.sidebarBrand}>
-        <LinearGradient
-          colors={[darkPalette.gradientStart, darkPalette.gradientEnd]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.sidebarLogo}
-        >
-          <ShieldCheck size={20} color="#FFFFFF" />
-        </LinearGradient>
+        <View style={styles.sidebarLogo}>
+          <Image
+            source={require('../../assets/logo.png')}
+            style={{ width: 34, height: 34 }}
+            resizeMode="contain"
+          />
+        </View>
         <View>
           <Text style={styles.sidebarBrandTitle}>BESIDES</Text>
           <Text style={styles.sidebarBrandSub}>Admin Panel v1</Text>

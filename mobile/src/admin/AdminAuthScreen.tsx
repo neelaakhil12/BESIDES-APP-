@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Platform,
   ScrollView,
+  Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
@@ -145,14 +146,13 @@ export const AdminAuthScreen: React.FC<AdminAuthScreenProps> = ({
       <View style={styles.authCard}>
         {/* Brand Header */}
         <View style={styles.brandHeader}>
-          <LinearGradient
-            colors={[darkPalette.gradientStart, darkPalette.gradientEnd]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.logoBadge}
-          >
-            <Shield size={26} color="#FFFFFF" strokeWidth={2.3} />
-          </LinearGradient>
+          <View style={styles.logoBadge}>
+            <Image
+              source={require('../../assets/logo.png')}
+              style={{ width: 42, height: 42 }}
+              resizeMode="contain"
+            />
+          </View>
           <View>
             <Text style={styles.brandTitle}>BESIDES ADMIN</Text>
             <Text style={styles.brandSubtitle}>Centralized Platform Control • MVP v1</Text>
