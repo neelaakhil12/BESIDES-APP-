@@ -1,0 +1,783 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  TextInput,
+  Image,
+  ScrollView,
+  Switch,
+} from 'react-native';
+import {
+  Users,
+  Video,
+  Heart,
+  Mic,
+  AlertTriangle,
+  TrendingUp,
+  Activity,
+  Search,
+  CheckCircle2,
+  Ban,
+  ShieldAlert,
+  Eye,
+  Trash2,
+  Play,
+  Pause,
+  Sliders,
+  Hash,
+  X,
+  Edit3,
+} from 'lucide-react-native';
+import { darkPalette } from '../theme/colors';
+import { adminStyles, statusColors } from './adminStyles';
+import {
+  AdminUserRecord,
+  AdminVideoRecord,
+  AdminVoiceBioRecord,
+  UserStatus,
+} from './adminData';
+
+// ============================================================================
+// 01. ADMIN DASHBOARD
+// ============================================================================
+export const DashboardView: React.FC<{
+  users: AdminUserRecord[];
+  videos: AdminVideoRecord[];
+  voiceBios: AdminVoiceBioRecord[];
+  openComplaintsCount: number;
+  onNavigate: (tab: any) => void;
+}> = ({ users, videos, voiceBios, openComplaintsCount, onNavigate }) => {
+  const [growthRange, setGrowthRange] = useState<'Daily' | 'Weekly' | 'Monthly'>('Weekly');
+
+  const chartData =
+    growthRange === 'Daily'
+      ? [
+          { label: '00:00', val: 42 },
+          { label: '04:00', val: 28 },
+          { label: '08:00', val: 65 },
+          { label: '12:00', val: 88 },
+          { label: '16:00', val: 94 },
+          { label: '20:00', val: 100 },
+        ]
+      : growthRange === 'Weekly'
+      ? [
+          { label: 'Mon', val: 58 },
+          { label: 'Tue', val: 66 },
+          { label: 'Wed', val: 74 },
+          { label: 'Thu', val: 71 },
+          { label: 'Fri', val: 89 },
+          { label: 'Sat', val: 97 },
+          { label: 'Sun', val: 92 },
+        ]
+      : [
+          { label: 'Jul', val: 45 },
+          { label: 'Aug', val: 56 },
+          { label: 'Sep', val: 68 },
+          { label: 'Oct', val: 79 },
+          { label: 'Nov', val: 91 },
+          { label: 'Dec', val: 100 },
+        ];
+
+  return (
+    <View>
+      <View style={adminStyles.sectionHeader}>
+        <View>
+          <Text style={adminStyles.sectionTitle}>Admin Dashboard</Text>
+          <Text style={adminStyles.sectionSubtitle}>
+            Real-time overview of Beside users, Moments, Voice Bios & moderation
+          </Text>
+        </View>
+        <View style={adminStyles.actionRow}>
+          {(['Daily', 'Weekly', 'Monthly'] as const).map((r) => (
+            <TouchableOpacity
+              key={r}
+              onPress={() => setGrowthRange(r)}
+              style={[adminStyles.chipBtn, growthRange === r && adminStyles.chipBtnActive]}
+            >
+              <Text style={[adminStyles.chipText, growthRange === r && adminStyles.chipTextActive]}>
+                {r}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+
+      {/* Primary KPI Grid */}
+      <View style={adminStyles.statsGrid}>
+        <View style={adminStyles.statCard}>
+          <View style={adminStyles.statTopRow}>
+            <Text style={adminStyles.statLabel}>Total Registered Users</Text>
+            <View style={adminStyles.statIconBox}>
+              <Users size={17} color={darkPalette.primaryLight} />
+            </View>
+          </View>
+          <Text style={adminStyles.statValue}>{(48210 + users.length).toLocaleString()}</Text>
+          <Text style={adminStyles.statDelta}>+1,240 new registrations (7d)</Text>
+        </View>
+
+        <View style={adminStyles.statCard}>
+          <View style={adminStyles.statTopRow}>
+            <Text style={adminStyles.statLabel}>Active Users (24h)</Text>
+            <View style={[adminStyles.statIconBox, { backgroundColor: 'rgba(0, 242, 254, 0.14)' }]}>
+              <Activity size={17} color={darkPalette.accentCyan} />
+            </View>
+          </View>
+          <Text style={adminStyles.statValue}>19,482</Text>
+          <Text style={adminStyles.statDelta}>+14.2% vs yesterday</Text>
+        </View>
+
+        <View style={adminStyles.statCard}>
+          <View style={adminStyles.statTopRow}>
+            <Text style={adminStyles.statLabel}>Videos & Moments</Text>
+            <View style={[adminStyles.statIconBox, { backgroundColor: 'rgba(138, 43, 226, 0.18)' }]}>
+              <Video size={17} color="#C084FC" />
+            </View>
+          </View>
+          <Text style={adminStyles.statValue}>{(128940 + videos.length).toLocaleString()}</Text>
+          <Text style={adminStyles.statDelta}>+3,180 uploaded this week</Text>
+        </View>
+
+        <View style={adminStyles.statCard}>
+          <View style={adminStyles.statTopRow}>
+            <Text style={adminStyles.statLabel}>Likes, Comments & Replies</Text>
+            <View style={adminStyles.statIconBox}>
+              <Heart size={17} color={darkPalette.primaryLight} />
+            </View>
+          </View>
+          <Text style={adminStyles.statValue}>2.41M</Text>
+          <Text style={adminStyles.statDelta}>312K video replies • 184K shares</Text>
+        </View>
+
+        <View style={adminStyles.statCard}>
+          <View style={adminStyles.statTopRow}>
+            <Text style={adminStyles.statLabel}>Total Voice Bios</Text>
+            <View style={[adminStyles.statIconBox, { backgroundColor: 'rgba(16, 185, 129, 0.16)' }]}>
+              <Mic size={17} color={darkPalette.success} />
+            </View>
+          </View>
+          <Text style={adminStyles.statValue}>{(16420 + voiceBios.length).toLocaleString()}</Text>
+          <Text style={adminStyles.statDelta}>89% profile adoption rate</Text>
+        </View>
+
+        <TouchableOpacity
+          style={adminStyles.statCard}
+          onPress={() => onNavigate('reports')}
+          activeOpacity={0.85}
+        >
+          <View style={adminStyles.statTopRow}>
+            <Text style={adminStyles.statLabel}>Reported Content & Accounts</Text>
+            <View style={[adminStyles.statIconBox, { backgroundColor: 'rgba(239, 68, 68, 0.16)' }]}>
+              <AlertTriangle size={17} color={darkPalette.danger} />
+            </View>
+          </View>
+          <Text style={[adminStyles.statValue, { color: '#F87171' }]}>{openComplaintsCount}</Text>
+          <Text style={[adminStyles.statDelta, { color: '#FBBF24' }]}>Click to review open queue</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Growth Chart + Real-time Activity */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
+        <View style={[adminStyles.panelCard, { flex: 2, minWidth: 300 }]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+            <View>
+              <Text style={adminStyles.panelTitle}>{growthRange} Growth Statistics</Text>
+              <Text style={adminStyles.panelSubtitle}>User registrations & Moment uploads</Text>
+            </View>
+            <TrendingUp size={18} color={darkPalette.primaryLight} />
+          </View>
+
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: 150, paddingTop: 12 }}>
+            {chartData.map((bar) => (
+              <View key={bar.label} style={{ alignItems: 'center', flex: 1 }}>
+                <Text style={{ color: darkPalette.textSecondary, fontSize: 10, marginBottom: 4 }}>
+                  {bar.val}%
+                </Text>
+                <View
+                  style={{
+                    width: 24,
+                    height: Math.max(16, (bar.val / 100) * 105),
+                    borderRadius: 6,
+                    backgroundColor: darkPalette.primary,
+                  }}
+                />
+                <Text style={{ color: darkPalette.textMuted, fontSize: 11, marginTop: 6 }}>
+                  {bar.label}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        <View style={[adminStyles.panelCard, { flex: 1, minWidth: 260 }]}>
+          <Text style={adminStyles.panelTitle}>Real-Time Platform Activity</Text>
+          <Text style={adminStyles.panelSubtitle}>Live stream from centralized backend</Text>
+
+          {[
+            { t: 'New Moment uploaded by @maya.films', time: '12s ago', color: darkPalette.primaryLight },
+            { t: '300m Discovery ping in Madrid', time: '38s ago', color: darkPalette.accentCyan },
+            { t: 'Voice Bio updated by @anusha', time: '2m ago', color: darkPalette.success },
+            { t: 'Spam report flagged on @free_airdrop_99', time: '5m ago', color: darkPalette.danger },
+            { t: '142 video replies posted in last 10m', time: '8m ago', color: '#C084FC' },
+          ].map((ev, idx) => (
+            <View key={idx} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' }}>
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: ev.color }} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#FFFFFF', fontSize: 12.5 }}>{ev.t}</Text>
+                <Text style={{ color: darkPalette.textMuted, fontSize: 11 }}>{ev.time}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+};
+
+// ============================================================================
+// 02. USER MANAGEMENT
+// ============================================================================
+export const UsersView: React.FC<{
+  users: AdminUserRecord[];
+  onUpdateStatus: (userId: string, status: UserStatus) => void;
+}> = ({ users, onUpdateStatus }) => {
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<'all' | 'active' | 'suspended' | 'blocked' | 'reported'>('all');
+  const [inspectUser, setInspectUser] = useState<AdminUserRecord | null>(null);
+
+  const filtered = users.filter((u) => {
+    const q = search.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      u.fullName.toLowerCase().includes(q) ||
+      u.username.toLowerCase().includes(q) ||
+      u.email.toLowerCase().includes(q);
+    if (!matchesSearch) return false;
+    if (filter === 'reported') return u.isReported || u.isFakeSuspect;
+    if (filter !== 'all') return u.status === filter;
+    return true;
+  });
+
+  return (
+    <View>
+      <View style={adminStyles.sectionHeader}>
+        <View>
+          <Text style={adminStyles.sectionTitle}>User Management</Text>
+          <Text style={adminStyles.sectionSubtitle}>
+            Manage registered users, Audience/Interests/Moments, fake accounts & account status
+          </Text>
+        </View>
+      </View>
+
+      <View style={adminStyles.filterBar}>
+        <View style={adminStyles.searchBox}>
+          <Search size={16} color={darkPalette.textSecondary} />
+          <TextInput
+            style={adminStyles.searchInput}
+            placeholder="Search by name, @username, or email..."
+            placeholderTextColor={darkPalette.textMuted}
+            value={search}
+            onChangeText={setSearch}
+          />
+        </View>
+        {(['all', 'active', 'suspended', 'blocked', 'reported'] as const).map((f) => (
+          <TouchableOpacity
+            key={f}
+            onPress={() => setFilter(f)}
+            style={[adminStyles.chipBtn, filter === f && adminStyles.chipBtnActive]}
+          >
+            <Text style={[adminStyles.chipText, filter === f && adminStyles.chipTextActive]}>
+              {f.toUpperCase()}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      <View style={adminStyles.panelCard}>
+        {filtered.map((u) => {
+          const st = statusColors[u.status] || statusColors.active;
+          return (
+            <View key={u.id} style={adminStyles.rowItem}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, minWidth: 230 }}>
+                <Image source={{ uri: u.avatarUrl }} style={adminStyles.avatar} />
+                <View style={{ flex: 1 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <Text style={adminStyles.itemTitle}>{u.fullName}</Text>
+                    <Text style={{ color: darkPalette.textSecondary, fontSize: 12 }}>@{u.username}</Text>
+                    {u.isFakeSuspect && (
+                      <View style={[adminStyles.badge, { backgroundColor: 'rgba(239,68,68,0.2)' }]}>
+                        <Text style={[adminStyles.badgeText, { color: '#F87171', fontSize: 9.5 }]}>FAKE SUSPECT</Text>
+                      </View>
+                    )}
+                  </View>
+                  <Text style={adminStyles.itemSub}>
+                    {u.email} • Audience: {u.audience.toLocaleString()} • Moments: {u.moments} • Replies: {u.replies}
+                  </Text>
+                  <Text style={{ color: darkPalette.textMuted, fontSize: 11, marginTop: 2 }}>
+                    Joined {u.joinedAt} • Last active {u.lastActive} • {u.location}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={adminStyles.actionRow}>
+                <View style={[adminStyles.badge, { backgroundColor: st.bg }]}>
+                  <Text style={[adminStyles.badgeText, { color: st.text }]}>{u.status}</Text>
+                </View>
+
+                <TouchableOpacity style={adminStyles.smallBtn} onPress={() => setInspectUser(u)}>
+                  <Eye size={13} color="#FFFFFF" />
+                  <Text style={adminStyles.smallBtnText}>Details</Text>
+                </TouchableOpacity>
+
+                {u.status !== 'active' && (
+                  <TouchableOpacity
+                    style={[adminStyles.smallBtn, { borderColor: darkPalette.success }]}
+                    onPress={() => onUpdateStatus(u.id, 'active')}
+                  >
+                    <CheckCircle2 size={13} color={darkPalette.success} />
+                    <Text style={adminStyles.smallBtnText}>Activate</Text>
+                  </TouchableOpacity>
+                )}
+                {u.status !== 'suspended' && (
+                  <TouchableOpacity
+                    style={adminStyles.smallBtn}
+                    onPress={() => onUpdateStatus(u.id, 'suspended')}
+                  >
+                    <ShieldAlert size={13} color="#FBBF24" />
+                    <Text style={adminStyles.smallBtnText}>Suspend</Text>
+                  </TouchableOpacity>
+                )}
+                {u.status !== 'blocked' && (
+                  <TouchableOpacity
+                    style={[adminStyles.smallBtn, { borderColor: 'rgba(239,68,68,0.5)' }]}
+                    onPress={() => onUpdateStatus(u.id, 'blocked')}
+                  >
+                    <Ban size={13} color="#F87171" />
+                    <Text style={adminStyles.smallBtnText}>Block</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            </View>
+          );
+        })}
+        {filtered.length === 0 && (
+          <Text style={{ color: darkPalette.textMuted, textAlign: 'center', paddingVertical: 20 }}>
+            No users match your filter.
+          </Text>
+        )}
+      </View>
+
+      {/* User Detail Modal */}
+      {inspectUser && (
+        <View style={adminStyles.modalOverlay}>
+          <View style={adminStyles.modalBox}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+              <Text style={adminStyles.panelTitle}>User Profile & History</Text>
+              <TouchableOpacity onPress={() => setInspectUser(null)}>
+                <X size={20} color="#FFFFFF" />
+              </TouchableOpacity>
+            </View>
+            <ScrollView>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+                <Image source={{ uri: inspectUser.avatarUrl }} style={{ width: 56, height: 56, borderRadius: 28 }} />
+                <View>
+                  <Text style={adminStyles.itemTitle}>{inspectUser.fullName}</Text>
+                  <Text style={adminStyles.itemSub}>@{inspectUser.username} • {inspectUser.email}</Text>
+                </View>
+              </View>
+              <View style={adminStyles.statsGrid}>
+                <View style={adminStyles.statCard}>
+                  <Text style={adminStyles.statLabel}>Audience</Text>
+                  <Text style={adminStyles.statValue}>{inspectUser.audience.toLocaleString()}</Text>
+                </View>
+                <View style={adminStyles.statCard}>
+                  <Text style={adminStyles.statLabel}>Interests</Text>
+                  <Text style={adminStyles.statValue}>{inspectUser.interests}</Text>
+                </View>
+                <View style={adminStyles.statCard}>
+                  <Text style={adminStyles.statLabel}>Moments</Text>
+                  <Text style={adminStyles.statValue}>{inspectUser.moments}</Text>
+                </View>
+                <View style={adminStyles.statCard}>
+                  <Text style={adminStyles.statLabel}>Video Replies</Text>
+                  <Text style={adminStyles.statValue}>{inspectUser.replies}</Text>
+                </View>
+              </View>
+              <Text style={adminStyles.itemSub}>
+                Registration Date: {inspectUser.joinedAt} | Location: {inspectUser.location}
+              </Text>
+              {inspectUser.reportReason && (
+                <Text style={{ color: '#F87171', fontSize: 12.5, marginTop: 10 }}>
+                  Flagged Reason: {inspectUser.reportReason}
+                </Text>
+              )}
+            </ScrollView>
+          </View>
+        </View>
+      )}
+    </View>
+  );
+};
+
+// ============================================================================
+// 03. VIDEO & CONTENT MANAGEMENT
+// ============================================================================
+export const VideosView: React.FC<{
+  videos: AdminVideoRecord[];
+  onUpdateVideoStatus: (id: string, status: AdminVideoRecord['status']) => void;
+  onEditVideoMeta: (id: string, title: string, category: string, hashtags: string[]) => void;
+}> = ({ videos, onUpdateVideoStatus, onEditVideoMeta }) => {
+  const [filter, setFilter] = useState<'all' | 'published' | 'reported' | 'restricted' | 'removed'>('all');
+  const [editingVideo, setEditingVideo] = useState<AdminVideoRecord | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editCategory, setEditCategory] = useState('');
+  const [editTags, setEditTags] = useState('');
+
+  const filtered = videos.filter((v) => (filter === 'all' ? true : v.status === filter));
+
+  const startEdit = (v: AdminVideoRecord) => {
+    setEditingVideo(v);
+    setEditTitle(v.title);
+    setEditCategory(v.category);
+    setEditTags(v.hashtags.join(' '));
+  };
+
+  const saveEdit = () => {
+    if (!editingVideo) return;
+    const tags = editTags
+      .split(/\s+/)
+      .map((t) => t.trim())
+      .filter(Boolean)
+      .map((t) => (t.startsWith('#') ? t : `#${t}`));
+    onEditVideoMeta(editingVideo.id, editTitle, editCategory, tags);
+    setEditingVideo(null);
+  };
+
+  return (
+    <View>
+      <View style={adminStyles.sectionHeader}>
+        <View>
+          <Text style={adminStyles.sectionTitle}>Videos & Moments Management</Text>
+          <Text style={adminStyles.sectionSubtitle}>
+            Moderate uploaded videos, video replies, captions, hashtags, categories & engagement stats
+          </Text>
+        </View>
+      </View>
+
+      <View style={adminStyles.filterBar}>
+        {(['all', 'published', 'reported', 'restricted', 'removed'] as const).map((f) => (
+          <TouchableOpacity
+            key={f}
+            onPress={() => setFilter(f)}
+            style={[adminStyles.chipBtn, filter === f && adminStyles.chipBtnActive]}
+          >
+            <Text style={[adminStyles.chipText, filter === f && adminStyles.chipTextActive]}>
+              {f.toUpperCase()}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      <View style={adminStyles.panelCard}>
+        {filtered.map((v) => {
+          const st = statusColors[v.status] || statusColors.published;
+          return (
+            <View key={v.id} style={adminStyles.rowItem}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, minWidth: 250 }}>
+                <Image source={{ uri: v.thumbnailUrl }} style={adminStyles.thumb} />
+                <View style={{ flex: 1 }}>
+                  <Text style={adminStyles.itemTitle}>{v.title}</Text>
+                  <Text style={adminStyles.itemSub}>
+                    @{v.username} • {v.category} • {v.duration} • {v.hashtags.join(' ')}
+                  </Text>
+                  <Text style={{ color: darkPalette.textMuted, fontSize: 11.5, marginTop: 3 }}>
+                    Views: {v.views.toLocaleString()} • Likes: {v.likes.toLocaleString()} • Comments: {v.comments} • Replies: {v.replies} • Completion: {v.completionRate}%
+                  </Text>
+                  {v.reportReason && (
+                    <Text style={{ color: '#F87171', fontSize: 11.5, marginTop: 2 }}>
+                      Report: {v.reportReason}
+                    </Text>
+                  )}
+                </View>
+              </View>
+
+              <View style={adminStyles.actionRow}>
+                <View style={[adminStyles.badge, { backgroundColor: st.bg }]}>
+                  <Text style={[adminStyles.badgeText, { color: st.text }]}>{v.status}</Text>
+                </View>
+                <TouchableOpacity style={adminStyles.smallBtn} onPress={() => startEdit(v)}>
+                  <Edit3 size={13} color="#FFFFFF" />
+                  <Text style={adminStyles.smallBtnText}>Edit Meta</Text>
+                </TouchableOpacity>
+                {v.status !== 'published' && (
+                  <TouchableOpacity style={adminStyles.smallBtn} onPress={() => onUpdateVideoStatus(v.id, 'published')}>
+                    <CheckCircle2 size={13} color={darkPalette.success} />
+                    <Text style={adminStyles.smallBtnText}>Approve</Text>
+                  </TouchableOpacity>
+                )}
+                {v.status !== 'restricted' && (
+                  <TouchableOpacity style={adminStyles.smallBtn} onPress={() => onUpdateVideoStatus(v.id, 'restricted')}>
+                    <ShieldAlert size={13} color="#FBBF24" />
+                    <Text style={adminStyles.smallBtnText}>Restrict</Text>
+                  </TouchableOpacity>
+                )}
+                {v.status !== 'removed' && (
+                  <TouchableOpacity style={adminStyles.smallBtn} onPress={() => onUpdateVideoStatus(v.id, 'removed')}>
+                    <Trash2 size={13} color="#F87171" />
+                    <Text style={adminStyles.smallBtnText}>Remove</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            </View>
+          );
+        })}
+      </View>
+
+      {editingVideo && (
+        <View style={adminStyles.modalOverlay}>
+          <View style={adminStyles.modalBox}>
+            <Text style={adminStyles.panelTitle}>Edit Caption, Category & Hashtags</Text>
+            <Text style={adminStyles.inputLabel}>Caption / Title</Text>
+            <TextInput style={adminStyles.textInputBox} value={editTitle} onChangeText={setEditTitle} />
+            <Text style={adminStyles.inputLabel}>Category</Text>
+            <TextInput style={adminStyles.textInputBox} value={editCategory} onChangeText={setEditCategory} />
+            <Text style={adminStyles.inputLabel}>Hashtags</Text>
+            <TextInput style={adminStyles.textInputBox} value={editTags} onChangeText={setEditTags} />
+            <View style={[adminStyles.actionRow, { marginTop: 18, justifyContent: 'flex-end' }]}>
+              <TouchableOpacity style={adminStyles.smallBtn} onPress={() => setEditingVideo(null)}>
+                <Text style={adminStyles.smallBtnText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={adminStyles.primarySmallBtn} onPress={saveEdit}>
+                <Text style={adminStyles.smallBtnText}>Save Changes</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      )}
+    </View>
+  );
+};
+
+// ============================================================================
+// 04. VOICE BIOS & PROFILE PICTURES MODERATION
+// ============================================================================
+export const VoiceBiosView: React.FC<{
+  voiceBios: AdminVoiceBioRecord[];
+  onUpdateVoiceBioStatus: (id: string, status: AdminVoiceBioRecord['status']) => void;
+}> = ({ voiceBios, onUpdateVoiceBioStatus }) => {
+  const [playingId, setPlayingId] = useState<string | null>(null);
+
+  return (
+    <View>
+      <View style={adminStyles.sectionHeader}>
+        <View>
+          <Text style={adminStyles.sectionTitle}>Voice Bios & Profile Pictures</Text>
+          <Text style={adminStyles.sectionSubtitle}>
+            Listen to user Voice Bios and moderate reported audio clips or profile avatars
+          </Text>
+        </View>
+      </View>
+
+      <View style={adminStyles.panelCard}>
+        {voiceBios.map((vb) => {
+          const st = statusColors[vb.status] || statusColors.active;
+          const isPlaying = playingId === vb.id;
+          return (
+            <View key={vb.id} style={adminStyles.rowItem}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, minWidth: 230 }}>
+                <Image source={{ uri: vb.avatarUrl }} style={adminStyles.avatar} />
+                <View style={{ flex: 1 }}>
+                  <Text style={adminStyles.itemTitle}>{vb.fullName} (@{vb.username})</Text>
+                  <Text style={adminStyles.itemSub}>
+                    Duration: {vb.durationSec}s • Plays: {vb.plays.toLocaleString()} • Updated {vb.updatedAt}
+                  </Text>
+                  {vb.reportReason && (
+                    <Text style={{ color: '#F87171', fontSize: 11.5, marginTop: 2 }}>
+                      Reported: {vb.reportReason}
+                    </Text>
+                  )}
+                </View>
+              </View>
+
+              <View style={adminStyles.actionRow}>
+                <TouchableOpacity
+                  style={[adminStyles.smallBtn, isPlaying && { borderColor: darkPalette.primary }]}
+                  onPress={() => setPlayingId(isPlaying ? null : vb.id)}
+                >
+                  {isPlaying ? <Pause size={13} color={darkPalette.primaryLight} /> : <Play size={13} color="#FFFFFF" />}
+                  <Text style={adminStyles.smallBtnText}>{isPlaying ? 'Pause' : 'Play Bio'}</Text>
+                </TouchableOpacity>
+                <View style={[adminStyles.badge, { backgroundColor: st.bg }]}>
+                  <Text style={[adminStyles.badgeText, { color: st.text }]}>{vb.status}</Text>
+                </View>
+                {vb.status !== 'active' && (
+                  <TouchableOpacity style={adminStyles.smallBtn} onPress={() => onUpdateVoiceBioStatus(vb.id, 'active')}>
+                    <CheckCircle2 size={13} color={darkPalette.success} />
+                    <Text style={adminStyles.smallBtnText}>Approve</Text>
+                  </TouchableOpacity>
+                )}
+                {vb.status !== 'removed' && (
+                  <TouchableOpacity style={adminStyles.smallBtn} onPress={() => onUpdateVoiceBioStatus(vb.id, 'removed')}>
+                    <Trash2 size={13} color="#F87171" />
+                    <Text style={adminStyles.smallBtnText}>Remove</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+};
+
+// ============================================================================
+// 05. FEED & ALGORITHM MANAGEMENT
+// ============================================================================
+export const FeedAlgoView: React.FC = () => {
+  const [forYouEnabled, setForYouEnabled] = useState(true);
+  const [followingBoost, setFollowingBoost] = useState(true);
+  const [weights, setWeights] = useState({
+    watchTime: 35,
+    completionRate: 25,
+    videoReplies: 20,
+    likesShares: 12,
+    recency: 8,
+  });
+  const [trendingTags, setTrendingTags] = useState(['#BesideMoments', '#Madrid', '#Filmmaking', '#NightLife', '#FoodTour']);
+  const [newTag, setNewTag] = useState('');
+  const [savedNotice, setSavedNotice] = useState(false);
+
+  const adjustWeight = (key: keyof typeof weights, delta: number) => {
+    setWeights((prev) => ({
+      ...prev,
+      [key]: Math.max(0, Math.min(100, prev[key] + delta)),
+    }));
+  };
+
+  const handleSaveAlgo = () => {
+    setSavedNotice(true);
+    setTimeout(() => setSavedNotice(false), 2000);
+  };
+
+  return (
+    <View>
+      <View style={adminStyles.sectionHeader}>
+        <View>
+          <Text style={adminStyles.sectionTitle}>Feed & Algorithm Management</Text>
+          <Text style={adminStyles.sectionSubtitle}>
+            Configure For You & Following ranking weights, trending hashtags & search ranking
+          </Text>
+        </View>
+        <TouchableOpacity style={adminStyles.primarySmallBtn} onPress={handleSaveAlgo}>
+          <Sliders size={14} color="#FFFFFF" />
+          <Text style={adminStyles.smallBtnText}>
+            {savedNotice ? 'Saved Configuration!' : 'Save Algorithm Weights'}
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={adminStyles.statsGrid}>
+        <View style={adminStyles.statCard}>
+          <Text style={adminStyles.statLabel}>Avg Watch Time</Text>
+          <Text style={adminStyles.statValue}>38.4s</Text>
+          <Text style={adminStyles.statDelta}>+4.1s this week</Text>
+        </View>
+        <View style={adminStyles.statCard}>
+          <Text style={adminStyles.statLabel}>Completion Rate</Text>
+          <Text style={adminStyles.statValue}>76.8%</Text>
+          <Text style={adminStyles.statDelta}>Top 10% creators: 89%</Text>
+        </View>
+        <View style={adminStyles.statCard}>
+          <Text style={adminStyles.statLabel}>Skip Rate (&lt;3s)</Text>
+          <Text style={adminStyles.statValue}>11.2%</Text>
+          <Text style={[adminStyles.statDelta, { color: darkPalette.accentCyan }]}>Healthy threshold</Text>
+        </View>
+      </View>
+
+      <View style={adminStyles.panelCard}>
+        <Text style={adminStyles.panelTitle}>Feed Modes & Recommendation Weights</Text>
+        <Text style={adminStyles.panelSubtitle}>Adjust how For You and Search rank Moments</Text>
+
+        <View style={adminStyles.rowItem}>
+          <View>
+            <Text style={adminStyles.itemTitle}>Enable AI "For You" Discovery Feed</Text>
+            <Text style={adminStyles.itemSub}>Personalized ranking based on watch time & video replies</Text>
+          </View>
+          <Switch value={forYouEnabled} onValueChange={setForYouEnabled} trackColor={{ true: darkPalette.primary, false: '#334155' }} />
+        </View>
+
+        <View style={adminStyles.rowItem}>
+          <View>
+            <Text style={adminStyles.itemTitle}>Chronological Boost for "Following" Feed</Text>
+            <Text style={adminStyles.itemSub}>Prioritize newest posts from followed creators</Text>
+          </View>
+          <Switch value={followingBoost} onValueChange={setFollowingBoost} trackColor={{ true: darkPalette.primary, false: '#334155' }} />
+        </View>
+
+        {(
+          [
+            { key: 'watchTime', label: 'Watch Time Weight' },
+            { key: 'completionRate', label: 'Completion Rate Weight' },
+            { key: 'videoReplies', label: 'Video Replies Weight' },
+            { key: 'likesShares', label: 'Likes & Shares Weight' },
+            { key: 'recency', label: 'Recency / Freshness Weight' },
+          ] as const
+        ).map((item) => (
+          <View key={item.key} style={adminStyles.rowItem}>
+            <Text style={adminStyles.itemTitle}>{item.label}</Text>
+            <View style={adminStyles.actionRow}>
+              <TouchableOpacity style={adminStyles.smallBtn} onPress={() => adjustWeight(item.key, -5)}>
+                <Text style={adminStyles.smallBtnText}>-5%</Text>
+              </TouchableOpacity>
+              <Text style={{ color: darkPalette.primaryLight, fontWeight: '800', minWidth: 46, textAlign: 'center' }}>
+                {weights[item.key]}%
+              </Text>
+              <TouchableOpacity style={adminStyles.smallBtn} onPress={() => adjustWeight(item.key, 5)}>
+                <Text style={adminStyles.smallBtnText}>+5%</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        ))}
+      </View>
+
+      <View style={adminStyles.panelCard}>
+        <Text style={adminStyles.panelTitle}>Trending Hashtags & Search Boost</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10, marginBottom: 14 }}>
+          {trendingTags.map((tag) => (
+            <TouchableOpacity
+              key={tag}
+              style={[adminStyles.chipBtn, adminStyles.chipBtnActive, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}
+              onPress={() => setTrendingTags((prev) => prev.filter((t) => t !== tag))}
+            >
+              <Hash size={12} color={darkPalette.primaryLight} />
+              <Text style={adminStyles.chipTextActive}>{tag.replace('#', '')}</Text>
+              <X size={12} color="#94A3B8" />
+            </TouchableOpacity>
+          ))}
+        </View>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <TextInput
+            style={[adminStyles.textInputBox, { flex: 1 }]}
+            placeholder="Add trending hashtag (e.g. #Travel)..."
+            placeholderTextColor={darkPalette.textMuted}
+            value={newTag}
+            onChangeText={setNewTag}
+          />
+          <TouchableOpacity
+            style={adminStyles.primarySmallBtn}
+            onPress={() => {
+              const clean = newTag.trim();
+              if (!clean) return;
+              const formatted = clean.startsWith('#') ? clean : `#${clean}`;
+              setTrendingTags((prev) => (prev.includes(formatted) ? prev : [...prev, formatted]));
+              setNewTag('');
+            }}
+          >
+            <Text style={adminStyles.smallBtnText}>Add Tag</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
+  );
+};

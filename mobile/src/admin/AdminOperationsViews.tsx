@@ -1,0 +1,555 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  TextInput,
+  Switch,
+} from 'react-native';
+import {
+  MessageCircle,
+  MapPin,
+  Music,
+  SlidersHorizontal,
+  Flag,
+  Bell,
+  ShieldCheck,
+  Ban,
+  CheckCircle2,
+  Plus,
+  Trash2,
+  Send,
+  AlertTriangle,
+} from 'lucide-react-native';
+import { darkPalette } from '../theme/colors';
+import { adminStyles, statusColors } from './adminStyles';
+import {
+  AdminChatReport,
+  AdminMusicTrack,
+  AdminFilterItem,
+  AdminComplaint,
+  AdminNotificationLog,
+} from './adminData';
+
+// ============================================================================
+// 06. CHAT MANAGEMENT
+// ============================================================================
+export const ChatManagementView: React.FC<{
+  chatReports: AdminChatReport[];
+  onUpdateChatReport: (id: string, status: AdminChatReport['status']) => void;
+}> = ({ chatReports, onUpdateChatReport }) => {
+  const [chatServiceActive, setChatServiceActive] = useState(true);
+
+  return (
+    <View>
+      <View style={adminStyles.sectionHeader}>
+        <View>
+          <Text style={adminStyles.sectionTitle}>Chat Management</Text>
+          <Text style={adminStyles.sectionSubtitle}>
+            Monitor messaging service status and moderate reported DMs & group chats (Privacy Protected)
+          </Text>
+        </View>
+      </View>
+
+      <View style={adminStyles.statsGrid}>
+        <View style={adminStyles.statCard}>
+          <Text style={adminStyles.statLabel}>Messages (24h)</Text>
+          <Text style={adminStyles.statValue}>384,920</Text>
+          <Text style={adminStyles.statDelta}>Socket.IO latency: 24ms</Text>
+        </View>
+        <View style={adminStyles.statCard}>
+          <Text style={adminStyles.statLabel}>Active Group Chats</Text>
+          <Text style={adminStyles.statValue}>4,128</Text>
+          <Text style={adminStyles.statDelta}>99.98% uptime</Text>
+        </View>
+        <View style={adminStyles.statCard}>
+          <Text style={adminStyles.statLabel}>Privacy Compliance</Text>
+          <Text style={[adminStyles.statValue, { fontSize: 18, color: darkPalette.accentCyan }]}>
+            Reported-Only Access
+          </Text>
+          <Text style={adminStyles.statDelta}>Private E2E chats cannot be browsed</Text>
+        </View>
+      </View>
+
+      <View style={adminStyles.panelCard}>
+        <View style={adminStyles.rowItem}>
+          <View>
+            <Text style={adminStyles.itemTitle}>Global Messaging Service Status</Text>
+            <Text style={adminStyles.itemSub}>Enable or pause real-time DMs and group messaging</Text>
+          </View>
+          <Switch
+            value={chatServiceActive}
+            onValueChange={setChatServiceActive}
+            trackColor={{ true: darkPalette.primary, false: '#334155' }}
+          />
+        </View>
+      </View>
+
+      <View style={adminStyles.panelCard}>
+        <Text style={adminStyles.panelTitle}>Reported Messages & Group Chats</Text>
+        <Text style={adminStyles.panelSubtitle}>Only flagged snippets are visible to moderators</Text>
+
+        {chatReports.map((cr) => {
+          const st = statusColors[cr.status] || statusColors.pending;
+          return (
+            <View key={cr.id} style={adminStyles.rowItem}>
+              <View style={{ flex: 1, minWidth: 240 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <MessageCircle size={15} color={darkPalette.primaryLight} />
+                  <Text style={adminStyles.itemTitle}>
+                    {cr.reportedUser} ({cr.chatType})
+                  </Text>
+                  <Text style={{ color: darkPalette.textMuted, fontSize: 11 }}>
+                    Reported by {cr.reportedBy} • {cr.timestamp}
+                  </Text>
+                </View>
+                <Text style={{ color: '#E2E8F0', fontSize: 12.5, marginTop: 4 }}>{cr.snippet}</Text>
+                <Text style={{ color: '#FBBF24', fontSize: 11.5, marginTop: 2 }}>Reason: {cr.reason}</Text>
+              </View>
+
+              <View style={adminStyles.actionRow}>
+                <View style={[adminStyles.badge, { backgroundColor: st.bg }]}>
+                  <Text style={[adminStyles.badgeText, { color: st.text }]}>{cr.status}</Text>
+                </View>
+                {cr.status !== 'restricted' && (
+                  <TouchableOpacity style={adminStyles.smallBtn} onPress={() => onUpdateChatReport(cr.id, 'restricted')}>
+                    <Ban size={13} color="#F87171" />
+                    <Text style={adminStyles.smallBtnText}>Restrict Chat</Text>
+                  </TouchableOpacity>
+                )}
+                {cr.status !== 'resolved' && (
+                  <TouchableOpacity style={adminStyles.smallBtn} onPress={() => onUpdateChatReport(cr.id, 'resolved')}>
+                    <CheckCircle2 size={13} color={darkPalette.success} />
+                    <Text style={adminStyles.smallBtnText}>Resolve</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+};
+
+// ============================================================================
+// 07. MAPS & LOCATION MANAGEMENT
+// ============================================================================
+export const MapsManagementView: React.FC = () => {
+  const [mapsEnabled, setMapsEnabled] = useState(true);
+  const [discovery300mEnabled, setDiscovery300mEnabled] = useState(true);
+  const [respectPrivacy, setRespectPrivacy] = useState(true);
+  const [defaultRadius, setDefaultRadius] = useState<'100 m' | '300 m' | '500 m' | '2 km'>('300 m');
+
+  return (
+    <View>
+      <View style={adminStyles.sectionHeader}>
+        <View>
+          <Text style={adminStyles.sectionTitle}>Maps & Location Management</Text>
+          <Text style={adminStyles.sectionSubtitle}>
+            Control global Maps module, 300-metre nearby discovery & user privacy preferences
+          </Text>
+        </View>
+      </View>
+
+      <View style={adminStyles.statsGrid}>
+        <View style={adminStyles.statCard}>
+          <Text style={adminStyles.statLabel}>Discoverable Users Now</Text>
+          <Text style={adminStyles.statValue}>6,412</Text>
+          <Text style={adminStyles.statDelta}>Active within 300m clusters</Text>
+        </View>
+        <View style={adminStyles.statCard}>
+          <Text style={adminStyles.statLabel}>Default Discovery Radius</Text>
+          <Text style={[adminStyles.statValue, { color: darkPalette.primaryLight }]}>{defaultRadius}</Text>
+          <Text style={adminStyles.statDelta}>Approximate coordinates only</Text>
+        </View>
+      </View>
+
+      <View style={adminStyles.panelCard}>
+        <Text style={adminStyles.panelTitle}>Global Maps & 300m Discovery Controls</Text>
+
+        <View style={adminStyles.rowItem}>
+          <View>
+            <Text style={adminStyles.itemTitle}>Enable Maps Module Globally</Text>
+            <Text style={adminStyles.itemSub}>Turns Explore Map tab on/off across iOS, Android & Web</Text>
+          </View>
+          <Switch value={mapsEnabled} onValueChange={setMapsEnabled} trackColor={{ true: darkPalette.primary, false: '#334155' }} />
+        </View>
+
+        <View style={adminStyles.rowItem}>
+          <View>
+            <Text style={adminStyles.itemTitle}>300-Metre Nearby User Discovery</Text>
+            <Text style={adminStyles.itemSub}>Allow users to discover creators in their immediate vicinity</Text>
+          </View>
+          <Switch value={discovery300mEnabled} onValueChange={setDiscovery300mEnabled} trackColor={{ true: darkPalette.primary, false: '#334155' }} />
+        </View>
+
+        <View style={adminStyles.rowItem}>
+          <View>
+            <Text style={adminStyles.itemTitle}>Enforce Location Permissions & Visibility Preferences</Text>
+            <Text style={adminStyles.itemSub}>Never track users in background; respect "Discoverable" toggle</Text>
+          </View>
+          <Switch value={respectPrivacy} onValueChange={setRespectPrivacy} trackColor={{ true: darkPalette.primary, false: '#334155' }} />
+        </View>
+
+        <View style={{ marginTop: 14 }}>
+          <Text style={adminStyles.inputLabel}>Default Discovery Distance</Text>
+          <View style={adminStyles.actionRow}>
+            {(['100 m', '300 m', '500 m', '2 km'] as const).map((r) => (
+              <TouchableOpacity
+                key={r}
+                onPress={() => setDefaultRadius(r)}
+                style={[adminStyles.chipBtn, defaultRadius === r && adminStyles.chipBtnActive]}
+              >
+                <Text style={[adminStyles.chipText, defaultRadius === r && adminStyles.chipTextActive]}>{r}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+};
+
+// ============================================================================
+// 08. MUSIC & VIDEO EDITING MANAGEMENT
+// ============================================================================
+export const MusicFiltersView: React.FC<{
+  tracks: AdminMusicTrack[];
+  filters: AdminFilterItem[];
+  onAddTrack: (title: string, artist: string, genre: string) => void;
+  onToggleTrack: (id: string) => void;
+  onDeleteTrack: (id: string) => void;
+  onToggleFilter: (id: string) => void;
+}> = ({ tracks, filters, onAddTrack, onToggleTrack, onDeleteTrack, onToggleFilter }) => {
+  const [newTitle, setNewTitle] = useState('');
+  const [newArtist, setNewArtist] = useState('');
+  const [newGenre, setNewGenre] = useState('Pop');
+  const [maxDuration, setMaxDuration] = useState<'15s' | '60s' | '10m'>('60s');
+  const [maxUploadMb, setMaxUploadMb] = useState('150');
+
+  return (
+    <View>
+      <View style={adminStyles.sectionHeader}>
+        <View>
+          <Text style={adminStyles.sectionTitle}>Music, Filters & Video Restrictions</Text>
+          <Text style={adminStyles.sectionSubtitle}>
+            Manage licensed background music, camera filters, duration limits & upload processing
+          </Text>
+        </View>
+      </View>
+
+      {/* Upload & Duration Restrictions */}
+      <View style={adminStyles.panelCard}>
+        <Text style={adminStyles.panelTitle}>Video Duration & Upload Processing Status</Text>
+        <View style={adminStyles.rowItem}>
+          <View>
+            <Text style={adminStyles.itemTitle}>Max Video Duration</Text>
+            <Text style={adminStyles.itemSub}>Applies to camera recorder & gallery uploads</Text>
+          </View>
+          <View style={adminStyles.actionRow}>
+            {(['15s', '60s', '10m'] as const).map((d) => (
+              <TouchableOpacity
+                key={d}
+                onPress={() => setMaxDuration(d)}
+                style={[adminStyles.chipBtn, maxDuration === d && adminStyles.chipBtnActive]}
+              >
+                <Text style={[adminStyles.chipText, maxDuration === d && adminStyles.chipTextActive]}>{d}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        <View style={adminStyles.rowItem}>
+          <View>
+            <Text style={adminStyles.itemTitle}>Max Upload File Size (MB)</Text>
+            <Text style={adminStyles.itemSub}>AWS S3 multipart upload threshold</Text>
+          </View>
+          <TextInput
+            style={[adminStyles.textInputBox, { width: 90, textAlign: 'center' }]}
+            value={maxUploadMb}
+            onChangeText={setMaxUploadMb}
+            keyboardType="number-pad"
+          />
+        </View>
+
+        <Text style={{ color: darkPalette.success, fontSize: 12, fontWeight: '700', marginTop: 10 }}>
+          Processing Queue: 4 videos transcoding • Avg encode time 6.2s • 0 failed jobs
+        </Text>
+      </View>
+
+      {/* Licensed Music Tracks */}
+      <View style={adminStyles.panelCard}>
+        <Text style={adminStyles.panelTitle}>Licensed Background Music Library</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10, marginBottom: 14 }}>
+          <TextInput
+            style={[adminStyles.textInputBox, { flex: 2, minWidth: 160 }]}
+            placeholder="Track title..."
+            placeholderTextColor={darkPalette.textMuted}
+            value={newTitle}
+            onChangeText={setNewTitle}
+          />
+          <TextInput
+            style={[adminStyles.textInputBox, { flex: 1, minWidth: 120 }]}
+            placeholder="Artist..."
+            placeholderTextColor={darkPalette.textMuted}
+            value={newArtist}
+            onChangeText={setNewArtist}
+          />
+          <TextInput
+            style={[adminStyles.textInputBox, { width: 100 }]}
+            placeholder="Genre"
+            placeholderTextColor={darkPalette.textMuted}
+            value={newGenre}
+            onChangeText={setNewGenre}
+          />
+          <TouchableOpacity
+            style={adminStyles.primarySmallBtn}
+            onPress={() => {
+              if (!newTitle.trim()) return;
+              onAddTrack(newTitle.trim(), newArtist.trim() || 'Beside Audio', newGenre.trim() || 'Pop');
+              setNewTitle('');
+              setNewArtist('');
+            }}
+          >
+            <Plus size={14} color="#FFFFFF" />
+            <Text style={adminStyles.smallBtnText}>Add Track</Text>
+          </TouchableOpacity>
+        </View>
+
+        {tracks.map((tr) => (
+          <View key={tr.id} style={adminStyles.rowItem}>
+            <View style={{ flex: 1 }}>
+              <Text style={adminStyles.itemTitle}>{tr.title}</Text>
+              <Text style={adminStyles.itemSub}>
+                {tr.artist} • {tr.genre} • {tr.duration} • {tr.uses.toLocaleString()} uses
+              </Text>
+            </View>
+            <View style={adminStyles.actionRow}>
+              <Switch value={tr.active} onValueChange={() => onToggleTrack(tr.id)} trackColor={{ true: darkPalette.primary, false: '#334155' }} />
+              <TouchableOpacity style={adminStyles.smallBtn} onPress={() => onDeleteTrack(tr.id)}>
+                <Trash2 size={13} color="#F87171" />
+              </TouchableOpacity>
+            </View>
+          </View>
+        ))}
+      </View>
+
+      {/* Video Filters */}
+      <View style={adminStyles.panelCard}>
+        <Text style={adminStyles.panelTitle}>Video Filters & Effects</Text>
+        {filters.map((fl) => (
+          <View key={fl.id} style={adminStyles.rowItem}>
+            <View>
+              <Text style={adminStyles.itemTitle}>{fl.name}</Text>
+              <Text style={adminStyles.itemSub}>{fl.category} • {fl.uses.toLocaleString()} uses</Text>
+            </View>
+            <Switch value={fl.active} onValueChange={() => onToggleFilter(fl.id)} trackColor={{ true: darkPalette.primary, false: '#334155' }} />
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+};
+
+// ============================================================================
+// 09. REPORTS & COMPLAINTS MANAGEMENT
+// ============================================================================
+export const ReportsComplaintsView: React.FC<{
+  complaints: AdminComplaint[];
+  onUpdateComplaint: (id: string, status: AdminComplaint['status'], note: string) => void;
+}> = ({ complaints, onUpdateComplaint }) => {
+  const [filter, setFilter] = useState<'all' | 'open' | 'warned' | 'suspended' | 'resolved'>('all');
+  const filtered = complaints.filter((c) => (filter === 'all' ? true : c.status === filter));
+
+  return (
+    <View>
+      <View style={adminStyles.sectionHeader}>
+        <View>
+          <Text style={adminStyles.sectionTitle}>Reports & Complaints</Text>
+          <Text style={adminStyles.sectionSubtitle}>
+            Review reported users, videos, comments & Voice Bios; issue warnings or suspend accounts
+          </Text>
+        </View>
+      </View>
+
+      <View style={adminStyles.filterBar}>
+        {(['all', 'open', 'warned', 'suspended', 'resolved'] as const).map((f) => (
+          <TouchableOpacity
+            key={f}
+            onPress={() => setFilter(f)}
+            style={[adminStyles.chipBtn, filter === f && adminStyles.chipBtnActive]}
+          >
+            <Text style={[adminStyles.chipText, filter === f && adminStyles.chipTextActive]}>
+              {f.toUpperCase()}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      <View style={adminStyles.panelCard}>
+        {filtered.map((c) => {
+          const st = statusColors[c.status] || statusColors.open;
+          return (
+            <View key={c.id} style={adminStyles.rowItem}>
+              <View style={{ flex: 1, minWidth: 250 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Flag size={14} color={darkPalette.primaryLight} />
+                  <Text style={adminStyles.itemTitle}>
+                    [{c.targetType}] {c.targetName}
+                  </Text>
+                  <Text style={{ color: '#F87171', fontSize: 11, fontWeight: '700' }}>
+                    {c.severity} Severity
+                  </Text>
+                </View>
+                <Text style={adminStyles.itemSub}>
+                  Reason: {c.reason} • Reported by {c.reportedBy} • {c.createdAt}
+                </Text>
+                {c.resolutionNote && (
+                  <Text style={{ color: darkPalette.success, fontSize: 11.5, marginTop: 2 }}>
+                    Resolution: {c.resolutionNote}
+                  </Text>
+                )}
+              </View>
+
+              <View style={adminStyles.actionRow}>
+                <View style={[adminStyles.badge, { backgroundColor: st.bg }]}>
+                  <Text style={[adminStyles.badgeText, { color: st.text }]}>{c.status}</Text>
+                </View>
+                <TouchableOpacity
+                  style={adminStyles.smallBtn}
+                  onPress={() => onUpdateComplaint(c.id, 'warned', 'Official warning sent to user')}
+                >
+                  <AlertTriangle size={13} color="#FBBF24" />
+                  <Text style={adminStyles.smallBtnText}>Warn</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={adminStyles.smallBtn}
+                  onPress={() => onUpdateComplaint(c.id, 'suspended', 'Account suspended for violation')}
+                >
+                  <Ban size={13} color="#F87171" />
+                  <Text style={adminStyles.smallBtnText}>Suspend</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={adminStyles.smallBtn}
+                  onPress={() => onUpdateComplaint(c.id, 'resolved', 'Reviewed and closed')}
+                >
+                  <CheckCircle2 size={13} color={darkPalette.success} />
+                  <Text style={adminStyles.smallBtnText}>Resolve</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+};
+
+// ============================================================================
+// 10. NOTIFICATIONS MANAGEMENT
+// ============================================================================
+export const NotificationsView: React.FC<{
+  logs: AdminNotificationLog[];
+  onSendNotification: (
+    title: string,
+    message: string,
+    audience: AdminNotificationLog['audience'],
+    type: AdminNotificationLog['type']
+  ) => void;
+}> = ({ logs, onSendNotification }) => {
+  const [title, setTitle] = useState('');
+  const [message, setMessage] = useState('');
+  const [audience, setAudience] = useState<AdminNotificationLog['audience']>('All Users');
+  const [type, setType] = useState<AdminNotificationLog['type']>('Announcement');
+
+  const handleSend = () => {
+    if (!title.trim() || !message.trim()) return;
+    onSendNotification(title.trim(), message.trim(), audience, type);
+    setTitle('');
+    setMessage('');
+  };
+
+  return (
+    <View>
+      <View style={adminStyles.sectionHeader}>
+        <View>
+          <Text style={adminStyles.sectionTitle}>Notifications Management</Text>
+          <Text style={adminStyles.sectionSubtitle}>
+            Send push notifications, platform announcements & account warning alerts
+          </Text>
+        </View>
+      </View>
+
+      <View style={adminStyles.panelCard}>
+        <Text style={adminStyles.panelTitle}>Compose Push Notification</Text>
+        <Text style={adminStyles.inputLabel}>Target Audience</Text>
+        <View style={adminStyles.actionRow}>
+          {(['All Users', 'Selected Users', 'Creators', 'Warned Accounts'] as const).map((a) => (
+            <TouchableOpacity
+              key={a}
+              onPress={() => setAudience(a)}
+              style={[adminStyles.chipBtn, audience === a && adminStyles.chipBtnActive]}
+            >
+              <Text style={[adminStyles.chipText, audience === a && adminStyles.chipTextActive]}>{a}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <Text style={adminStyles.inputLabel}>Notification Type</Text>
+        <View style={adminStyles.actionRow}>
+          {(['Announcement', 'Feature Update', 'Warning'] as const).map((t) => (
+            <TouchableOpacity
+              key={t}
+              onPress={() => setType(t)}
+              style={[adminStyles.chipBtn, type === t && adminStyles.chipBtnActive]}
+            >
+              <Text style={[adminStyles.chipText, type === t && adminStyles.chipTextActive]}>{t}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <Text style={adminStyles.inputLabel}>Title</Text>
+        <TextInput
+          style={adminStyles.textInputBox}
+          placeholder="Notification headline..."
+          placeholderTextColor={darkPalette.textMuted}
+          value={title}
+          onChangeText={setTitle}
+        />
+
+        <Text style={adminStyles.inputLabel}>Message</Text>
+        <TextInput
+          style={[adminStyles.textInputBox, { minHeight: 75 }]}
+          placeholder="Write push notification message..."
+          placeholderTextColor={darkPalette.textMuted}
+          value={message}
+          onChangeText={setMessage}
+          multiline
+        />
+
+        <View style={{ marginTop: 14, alignItems: 'flex-start' }}>
+          <TouchableOpacity style={adminStyles.primarySmallBtn} onPress={handleSend}>
+            <Send size={14} color="#FFFFFF" />
+            <Text style={adminStyles.smallBtnText}>Send Push Notification</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <View style={adminStyles.panelCard}>
+        <Text style={adminStyles.panelTitle}>Notification History</Text>
+        {logs.map((n) => (
+          <View key={n.id} style={adminStyles.rowItem}>
+            <View style={{ flex: 1 }}>
+              <Text style={adminStyles.itemTitle}>{n.title}</Text>
+              <Text style={adminStyles.itemSub}>{n.message}</Text>
+              <Text style={{ color: darkPalette.textMuted, fontSize: 11, marginTop: 3 }}>
+                {n.type} • {n.audience} • Delivered to {n.deliveredCount.toLocaleString()} • {n.sentAt}
+              </Text>
+            </View>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+};

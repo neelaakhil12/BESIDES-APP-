@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from './src/theme/ThemeContext';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { MobileFrame } from './src/components/MobileFrame';
 import { BottomNavBar, TabName } from './src/components/BottomNavBar';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
+import { AdminApp } from './src/admin/AdminApp';
 
 // Screens
 import { SplashScreen } from './src/screens/SplashScreen';
@@ -322,7 +323,34 @@ const initialMetrics = {
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
 };
 
+const checkIsAdminPath = (): boolean => {
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    const path = window.location.pathname.toLowerCase();
+    return path === '/admin' || path.startsWith('/admin/');
+  }
+  return false;
+};
+
 export default function App() {
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(checkIsAdminPath);
+
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      const handlePopState = () => {
+        setIsAdminRoute(checkIsAdminPath());
+      };
+      window.addEventListener('popstate', handlePopState);
+      return () => window.removeEventListener('popstate', handlePopState);
+    }
+  }, []);
+
+  const handleExitAdmin = () => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/');
+    }
+    setIsAdminRoute(false);
+  };
+
   return (
     <ErrorBoundary>
       <SafeAreaProvider
@@ -331,7 +359,11 @@ export default function App() {
       >
         <ThemeProvider>
           <AuthProvider>
-            <MainNavigator />
+            {isAdminRoute ? (
+              <AdminApp onExitToApp={handleExitAdmin} />
+            ) : (
+              <MainNavigator />
+            )}
           </AuthProvider>
         </ThemeProvider>
       </SafeAreaProvider>
